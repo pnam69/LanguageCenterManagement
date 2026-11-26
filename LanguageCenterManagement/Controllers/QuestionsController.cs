@@ -577,6 +577,7 @@ namespace LanguageCenterManagement.Controllers
                 }).ToList();
         }
 
+
         private async Task LoadQuestionContentLists(QuestionManagementViewModel model)
         {
             await LoadReadingContents(model.ReadingContentId);

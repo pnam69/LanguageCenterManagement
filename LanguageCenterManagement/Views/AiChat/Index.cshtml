@@ -154,7 +154,11 @@
     </div>
 </div>
 
+
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
     <script>
         (() => {
             const form = document.getElementById("chatForm");
@@ -167,25 +171,41 @@
             let history = [];
             let busy = false;
 
-            function addMessage(role, text) {
+            function addMessage(role, content) {
                 const wrapper = document.createElement("div");
-                wrapper.className = "d-flex mb-3 " +
-                    (role === "user" ? "justify-content-end" : "");
+                wrapper.className = "mb-3";
+
+                const label = document.createElement("div");
+                label.className = "fw-semibold small mb-1";
+                label.textContent = role === "user" ? "You" : "AI Tutor";
 
                 const bubble = document.createElement("div");
                 bubble.className = role === "user"
-                    ? "bg-primary text-white rounded-3 p-3"
-                    : "bg-white border rounded-3 p-3";
+                    ? "bg-primary text-white rounded p-3 ms-auto"
+                    : "bg-white border rounded p-3 message";
 
-                bubble.style.maxWidth = "85%";
-                bubble.style.whiteSpace = "pre-wrap";
-                bubble.textContent = text;
+                bubble.style.maxWidth = "95%";
 
+                if (
+                    role === "assistant" &&
+                    typeof marked !== "undefined" &&
+                    typeof DOMPurify !== "undefined"
+                ) {
+                    bubble.innerHTML = DOMPurify.sanitize(
+                        marked.parse(content)
+                    );
+                } else {
+                    bubble.textContent = content;
+                    bubble.style.whiteSpace = "pre-wrap";
+                }
+
+                wrapper.appendChild(label);
                 wrapper.appendChild(bubble);
+
                 messages.appendChild(wrapper);
                 messages.scrollTop = messages.scrollHeight;
 
-                return wrapper;
+                return bubble;
             }
 
             async function sendMessage(message) {
@@ -194,6 +214,7 @@
                 busy = true;
                 sendButton.disabled = true;
                 input.disabled = true;
+
                 status.textContent = "AI is preparing an answer...";
                 status.className = "small mt-2 text-muted";
 
@@ -203,7 +224,8 @@
 
                 try {
                     const token = form.querySelector(
-                        'input[name="__RequestVerificationToken"]').value;
+                        'input[name="__RequestVerificationToken"]'
+                    ).value;
 
                     const response = await fetch(
                         '@Url.Action("Send", "AiChat")',
@@ -217,16 +239,31 @@
                                 message: message,
                                 history: history.slice(-10)
                             })
-                        });
+                        }
+                    );
 
                     const data = await response.json();
 
                     if (!response.ok) {
                         throw new Error(
-                            data.error || "Could not get an AI response.");
+                            data.error || "Could not get an AI response."
+                        );
                     }
 
-                    loading.querySelector("div").textContent = data.answer;
+                    if (typeof data.answer !== "string" || !data.answer.trim()) {
+                        throw new Error("The AI returned an empty response.");
+                    }
+
+                    if (
+                        typeof marked !== "undefined" &&
+                        typeof DOMPurify !== "undefined"
+                    ) {
+                        loading.innerHTML = DOMPurify.sanitize(
+                            marked.parse(data.answer)
+                        );
+                    } else {
+                        loading.textContent = data.answer;
+                    }
 
                     history.push(
                         { role: "user", content: message },
@@ -234,14 +271,17 @@
                     );
 
                     history = history.slice(-10);
+
                     status.textContent = "Answer received.";
                     status.className = "small mt-2 text-success";
+
                 } catch (error) {
-                    loading.querySelector("div").textContent =
+                    loading.textContent =
                         error.message || "The AI service is unavailable.";
 
                     status.textContent = "Request failed. You can try again.";
                     status.className = "small mt-2 text-danger";
+
                 } finally {
                     busy = false;
                     sendButton.disabled = false;
@@ -254,6 +294,7 @@
                 event.preventDefault();
 
                 const message = input.value.trim();
+
                 if (!message) return;
 
                 input.value = "";
@@ -263,6 +304,7 @@
             document.querySelectorAll(".suggestion").forEach(button => {
                 button.addEventListener("click", () => {
                     if (busy) return;
+
                     input.value = button.dataset.prompt;
                     input.focus();
                 });

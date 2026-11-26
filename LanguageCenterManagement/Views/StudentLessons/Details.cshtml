@@ -1,0 +1,462 @@
+﻿@model LanguageCenterManagement.Models.Lesson
+
+@{
+    ViewData["Title"] = Model.LessonTitle;
+    bool isCompleted = ViewBag.IsCompleted == true;
+}
+
+<div class="container mt-4 mb-5">
+    <div class="mb-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to My Lessons
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <div class="mb-4">
+                <div class="text-muted mb-2">
+                    @Model.Course?.CourseName / Lesson @Model.LessonOrder
+                </div>
+
+                <h2>@Model.LessonTitle</h2>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="text-muted">@Model.Description</p>
+                }
+
+                @if (isCompleted)
+                {
+                    <span class="badge bg-success">
+                        <i class="bi bi-check-circle"></i>
+                        Completed
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-primary">
+                        In Progress
+                    </span>
+                }
+            </div>
+
+            <hr />
+
+            <section class="mb-4">
+                <h4 class="mb-3">Lesson Content</h4>
+
+                <div id="lessonContent" class="message" data-content="@Model.Content">
+                </div>
+            </section>
+
+            @if (Model.ListeningContent != null)
+            {
+                <hr />
+
+                <section class="mb-4">
+                    <h4 class="mb-3">Listening Practice</h4>
+
+                    <h6>@Model.ListeningContent.Title</h6>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ListeningContent.AudioUrl))
+                    {
+                        <audio controls preload="metadata" class="w-100">
+                            <source src="@Model.ListeningContent.AudioUrl"
+                                    type="audio/mpeg" />
+                            Your browser does not support audio playback.
+                        </audio>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ListeningContent.Transcript))
+                    {
+                        <details class="mt-3">
+                            <summary class="fw-semibold">
+                                Show Transcript
+                            </summary>
+
+                            <div class="mt-3 p-3 bg-light rounded"
+                                 style="white-space: pre-wrap;">
+                                @Model.ListeningContent.Transcript
+                            </div>
+                        </details>
+                    }
+                </section>
+            }
+
+            <hr />
+
+            
+            <hr />
+
+            <section class="mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white p-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-robot fs-3"></i>
+                            <div>
+                                <h4 class="mb-0">AI Lesson Tutor</h4>
+                                <small>Your personal assistant for this lesson</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <h6 class="mb-3">What would you like help with?</h6>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100 text-start prompt-btn"
+                                        data-prompt="Explain this entire lesson step by step in simple English. Cover all important concepts and give examples for each one.">
+                                    <i class="bi bi-book me-2"></i>
+                                    Explain this lesson
+                                </button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100 text-start prompt-btn"
+                                        data-prompt="Summarize this lesson. Highlight the most important points and concepts I should remember.">
+                                    <i class="bi bi-card-text me-2"></i>
+                                    Summarize the lesson
+                                </button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100 text-start prompt-btn"
+                                        data-prompt="Explain the difficult concepts in this lesson using simpler language. Assume I am a beginner. Give practical examples.">
+                                    <i class="bi bi-lightbulb me-2"></i>
+                                    Simplify difficult concepts
+                                </button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100 text-start prompt-btn"
+                                        data-prompt="Give me several additional examples related to this lesson. Explain why each example is correct.">
+                                    <i class="bi bi-chat-square-text me-2"></i>
+                                    Show more examples
+                                </button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100 text-start prompt-btn"
+                                        data-prompt="Extract the important English vocabulary from this lesson. For each word, provide its meaning in Vietnamese, pronunciation if possible, and an example sentence.">
+                                    <i class="bi bi-translate me-2"></i>
+                                    Learn vocabulary
+                                </button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100 text-start prompt-btn"
+                                        data-prompt="Create five practice questions based on this lesson. Ask one question at a time and wait for my answer before showing the next one. Do not reveal the answers immediately.">
+                                    <i class="bi bi-pencil-square me-2"></i>
+                                    Practice this lesson
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <h6 class="mb-3">Conversation</h6>
+
+                        <div id="tutorMessages"
+                             class="border rounded p-3 mb-3 bg-light"
+                             style="height: 400px; overflow-y: auto;">
+
+                            <div class="text-center text-muted py-5"
+                                 id="tutorWelcome">
+                                <i class="bi bi-chat-dots fs-1"></i>
+                                <p class="fw-semibold mt-3 mb-1">
+                                    Ready to learn?
+                                </p>
+                                <p class="small mb-0">
+                                    Choose one of the learning options above
+                                    or ask your own question below.
+                                </p>
+                            </div>
+                        </div>
+
+                        <form id="tutorForm">
+                            @Html.AntiForgeryToken()
+
+                            <div class="input-group">
+                                <input type="text"
+                                       id="tutorInput"
+                                       class="form-control"
+                                       placeholder="Ask anything about this lesson..."
+                                       maxlength="1500"
+                                       autocomplete="off"
+                                       required />
+
+                                <button type="submit"
+                                        id="tutorSend"
+                                        class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Send
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">
+                                AI answers are based on the current lesson.
+                            </small>
+
+                            <button type="button"
+                                    id="clearTutor"
+                                    class="btn btn-sm btn-link text-danger p-0">
+                                Clear conversation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            
+
+
+            <hr />
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    @if (isCompleted)
+                    {
+                        <p class="text-success mb-0">
+                            You have completed this lesson.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            Mark this lesson as completed when you finish studying.
+                        </p>
+                    }
+                </div>
+
+                @if (isCompleted)
+                {
+                    <form asp-action="Reopen"
+                          asp-route-id="@Model.LessonId"
+                          method="post">
+                        <button type="submit" class="btn btn-outline-secondary">
+                            Mark as Incomplete
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="MarkCompleted"
+                          asp-route-id="@Model.LessonId"
+                          method="post">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i>
+                            Mark as Completed
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>
+
+    (() => {
+    
+        const form = document.getElementById("tutorForm");
+        const input = document.getElementById("tutorInput");
+        const messages = document.getElementById("tutorMessages");
+        const sendButton = document.getElementById("tutorSend");
+        const clearButton = document.getElementById("clearTutor");
+        const welcome = document.getElementById("tutorWelcome");
+
+        if (!form || !input || !messages || !sendButton) return;
+
+        const lessonId = @Model.LessonId;
+        const history = [];
+
+        const token = form.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        ).value;
+
+        let isSending = false;
+
+        function addMessage(role, content) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "mb-3";
+
+            const label = document.createElement("div");
+            label.className = "fw-semibold small mb-1";
+            label.textContent = role === "user" ? "You" : "AI Tutor";
+
+            const bubble = document.createElement("div");
+            bubble.className = role === "user"
+                ? "bg-primary text-white rounded p-3 ms-auto"
+                : "bg-white border rounded p-3 message";
+
+            bubble.style.maxWidth = "90%";
+
+            if (
+                role === "assistant" &&
+                typeof marked !== "undefined" &&
+                typeof DOMPurify !== "undefined"
+            ) {
+                bubble.innerHTML = DOMPurify.sanitize(marked.parse(content));
+            } else {
+                bubble.textContent = content;
+            }
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(bubble);
+            messages.appendChild(wrapper);
+
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        async function sendMessage(message) {
+            if (!message || isSending) return;
+
+            isSending = true;
+            sendButton.disabled = true;
+            input.disabled = true;
+
+            if (welcome) welcome.remove();
+
+            addMessage("user", message);
+
+            const loading = document.createElement("div");
+            loading.className = "text-muted small mb-3";
+            loading.textContent = "AI Tutor is thinking...";
+            messages.appendChild(loading);
+
+            messages.scrollTop = messages.scrollHeight;
+
+            try {
+                const response = await fetch(
+                    '@Url.Action("AskTutor", "StudentLessons")',
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": token
+                        },
+                        body: JSON.stringify({
+                            lessonId: lessonId,
+                            message: message,
+                            history: history.slice(-6)
+                        })
+                    }
+                );
+
+                let data;
+
+                try {
+                    data = await response.json();
+                } catch {
+                    throw new Error("The server returned an invalid response.");
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || "AI request failed.");
+                }
+
+                if (!data.reply) {
+                    throw new Error("The AI returned an empty response.");
+                }
+
+                history.push(
+                    { role: "user", content: message },
+                    { role: "assistant", content: data.reply }
+                );
+
+                if (history.length > 6) {
+                    history.splice(0, history.length - 6);
+                }
+
+                loading.remove();
+                addMessage("assistant", data.reply);
+            }
+            catch (error) {
+                loading.className = "alert alert-danger py-2 mb-3";
+                loading.textContent = error.message || "The AI service is unavailable.";
+            }
+            
+            finally {
+                isSending = false;
+                sendButton.disabled = false;
+                input.disabled = false;
+                input.focus();
+            }
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            input.value = "";
+            await sendMessage(message);
+        });
+
+        document.querySelectorAll(".prompt-btn").forEach(button => {
+            button.addEventListener("click", async () => {
+                const prompt = button.dataset.prompt;
+
+                if (!prompt || isSending) return;
+
+                await sendMessage(prompt);
+            });
+        });
+
+        clearButton.addEventListener("click", () => {
+            if (isSending) return;
+
+            history.length = 0;
+
+            messages.innerHTML = `
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-chat-dots fs-1"></i>
+                <p class="fw-semibold mt-3 mb-1">Ready to learn?</p>
+                <p class="small mb-0">
+                    Choose a learning option or ask your own question.
+                </p>
+            </div>
+            `;
+        });
+    })();
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const lessonContent = document.getElementById("lessonContent");
+
+        if (!lessonContent) return;
+
+        const content = lessonContent.dataset.content || "";
+
+        if (
+            typeof marked !== "undefined" &&
+            typeof DOMPurify !== "undefined"
+        ) {
+            lessonContent.innerHTML = DOMPurify.sanitize(
+                marked.parse(content)
+            );
+        } else {
+            lessonContent.textContent = content;
+        }
+    });
+</script>

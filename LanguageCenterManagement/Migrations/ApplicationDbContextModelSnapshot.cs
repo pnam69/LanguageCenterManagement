@@ -681,6 +681,81 @@ namespace LanguageCenterManagement.Migrations
                     b.ToTable("LearningResults");
                 });
 
+            modelBuilder.Entity("LanguageCenterManagement.Models.Lesson", b =>
+                {
+                    b.Property<int>("LessonId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LessonId"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("LessonOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LessonTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("ListeningContentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LessonId");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("ListeningContentId");
+
+                    b.ToTable("Lessons");
+                });
+
+            modelBuilder.Entity("LanguageCenterManagement.Models.LessonProgress", b =>
+                {
+                    b.Property<int>("LessonProgressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LessonProgressId"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastAccessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LessonProgressId");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("StudentId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("LessonProgresses");
+                });
+
             modelBuilder.Entity("LanguageCenterManagement.Models.ListeningContent", b =>
                 {
                     b.Property<int>("ListeningContentId")
@@ -1652,6 +1727,42 @@ namespace LanguageCenterManagement.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("LanguageCenterManagement.Models.Lesson", b =>
+                {
+                    b.HasOne("LanguageCenterManagement.Models.Course", "Course")
+                        .WithMany("Lessons")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LanguageCenterManagement.Models.ListeningContent", "ListeningContent")
+                        .WithMany()
+                        .HasForeignKey("ListeningContentId");
+
+                    b.Navigation("Course");
+
+                    b.Navigation("ListeningContent");
+                });
+
+            modelBuilder.Entity("LanguageCenterManagement.Models.LessonProgress", b =>
+                {
+                    b.HasOne("LanguageCenterManagement.Models.Lesson", "Lesson")
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LanguageCenterManagement.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("LanguageCenterManagement.Models.Material", b =>
                 {
                     b.HasOne("LanguageCenterManagement.Models.LanguageClass", "Class")
@@ -1861,6 +1972,8 @@ namespace LanguageCenterManagement.Migrations
             modelBuilder.Entity("LanguageCenterManagement.Models.Course", b =>
                 {
                     b.Navigation("Classes");
+
+                    b.Navigation("Lessons");
                 });
 
             modelBuilder.Entity("LanguageCenterManagement.Models.Exam", b =>

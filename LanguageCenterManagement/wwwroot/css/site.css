@@ -53,3 +53,80 @@ body {
     .form-check.border.rounded .form-check-label {
         cursor: pointer;
     }
+
+.message {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+    .message h1,
+    .message h2,
+    .message h3,
+    .message h4 {
+        margin-top: 1rem;
+        margin-bottom: .5rem;
+        font-weight: 600;
+    }
+
+    .message p {
+        margin-bottom: .75rem;
+    }
+
+    .message ul,
+    .message ol {
+        padding-left: 1.5rem;
+        margin-bottom: .75rem;
+    }
+
+    .message li {
+        margin-bottom: .25rem;
+    }
+
+    .message pre {
+        background: #212529;
+        color: #f8f9fa;
+        padding: 1rem;
+        border-radius: .5rem;
+        overflow-x: auto;
+    }
+
+    .message code {
+        background: #e9ecef;
+        color: #d63384;
+        padding: .15rem .35rem;
+        border-radius: .25rem;
+    }
+
+    .message pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+    }
+
+    .message blockquote {
+        border-left: 4px solid #0d6efd;
+        padding-left: 1rem;
+        color: #6c757d;
+        margin: .75rem 0;
+    }
+
+    .message table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: .75rem 0;
+    }
+
+    .message th,
+    .message td {
+        border: 1px solid #dee2e6;
+        padding: .5rem;
+        text-align: left;
+    }
+
+    .message th {
+        background: #e9ecef;
+    }
+
+    .message a {
+        overflow-wrap: anywhere;
+    }

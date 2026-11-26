@@ -30,5 +30,7 @@ namespace LanguageCenterManagement.Models
 
         public ICollection<LanguageClass> Classes { get; set; }
             = new List<LanguageClass>();
+
+        public ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
     }
 }

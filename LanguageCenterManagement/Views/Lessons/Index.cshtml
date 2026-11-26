@@ -1,0 +1,105 @@
+﻿@model IEnumerable<LanguageCenterManagement.Models.Lesson>
+
+@{
+    ViewData["Title"] = "Lessons";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Lessons</h2>
+        <a asp-action="Create" class="btn btn-primary">Create Lesson</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text"
+                   name="searchString"
+                   value="@ViewData["SearchString"]"
+                   class="form-control"
+                   placeholder="Search lessons..." />
+        </div>
+
+        <div class="col-md-4">
+            <select name="courseId"
+                    asp-items="ViewBag.Courses"
+                    class="form-select">
+                <option value="">All Courses</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-secondary">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Order</th>
+                    <th>Lesson Title</th>
+                    <th>Course</th>
+                    <th>Description</th>
+                    <th>Audio</th>
+                    <th style="width: 210px;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var lesson in Model)
+                {
+                    <tr>
+                        <td>@lesson.LessonOrder</td>
+                        <td>@lesson.LessonTitle</td>
+                        <td>@lesson.Course?.CourseName</td>
+                        <td>@lesson.Description</td>
+
+                        <td>
+                            @if (lesson.ListeningContent != null)
+                            {
+                                <div class="mb-2">
+                                    <span class="fw-semibold">
+                                        @lesson.ListeningContent.Title
+                                    </span>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(lesson.ListeningContent.AudioUrl))
+                                {
+                                    <audio controls preload="none" style="max-width: 220px;">
+                                        <source src="@lesson.ListeningContent.AudioUrl"
+                                                type="audio/mpeg" />
+                                        Your browser does not support audio playback.
+                                    </audio>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No audio assigned</span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@lesson.LessonId"
+                               class="btn btn-sm btn-info">Details</a>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@lesson.LessonId"
+                               class="btn btn-sm btn-warning">Edit</a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@lesson.LessonId"
+                               class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">No lessons found.</p>
+    }
+</div>

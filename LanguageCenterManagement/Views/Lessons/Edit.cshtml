@@ -1,0 +1,88 @@
+﻿@model LanguageCenterManagement.Models.Lesson
+
+@{
+    ViewData["Title"] = "Edit Lesson";
+}
+
+<div class="container mt-4">
+    <h2>Edit Lesson</h2>
+
+    <form asp-action="Edit"
+          asp-route-id="@Model.LessonId"
+          method="post">
+
+        <input type="hidden" asp-for="LessonId" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="LessonTitle" class="form-label"></label>
+            <input asp-for="LessonTitle" class="form-control" />
+            <span asp-validation-for="LessonTitle" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CourseId" class="form-label">Course</label>
+            <select asp-for="CourseId"
+                    asp-items="ViewBag.CourseId"
+                    class="form-select">
+                <option value="">Select Course</option>
+            </select>
+            <span asp-validation-for="CourseId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LessonOrder" class="form-label"></label>
+            <input asp-for="LessonOrder"
+                   type="number"
+                   min="1"
+                   class="form-control" />
+            <span asp-validation-for="LessonOrder" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label"></label>
+            <textarea asp-for="Content"
+                      class="form-control"
+                      rows="10"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ListeningContentId" class="form-label">
+                Listening Audio
+            </label>
+
+            <select asp-for="ListeningContentId"
+                    asp-items="ViewBag.ListeningContents"
+                    class="form-select">
+                <option value="">-- No audio --</option>
+            </select>
+
+            <span asp-validation-for="ListeningContentId"
+                  class="text-danger"></span>
+
+            <small class="text-muted">
+                Select an existing listening audio or choose No audio to remove
+                the association.
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
